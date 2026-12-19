@@ -1,0 +1,59 @@
+# WP0 — Inventory
+
+Last updated: 2026-12-19
+
+## APK/XAPK provenance
+
+| Field | Finding | Status |
+|---|---|---|
+| Local input | `Create_4.38.0_APKPure.xapk` | Confirmed |
+| Container type | ZIP-based XAPK bundle | Confirmed (`file`, `unzip -l`) |
+| SHA-256 | `a6337b2414e2b5304ba18d4c3a900167816860b978839730b8db3deb8484e652` | Confirmed |
+| Package | `com.ikohs.home` | XAPK manifest metadata |
+| App name | `Create Home` | XAPK manifest metadata |
+| Version name / code | `4.38.0` / `3636578` | XAPK manifest metadata |
+| Minimum / target SDK | `29` / `36` | XAPK manifest metadata; not yet independently checked against decoded APK manifest |
+| Bundle contents | Base APK, ABI/density/configuration APK splits, icon, and XAPK manifest | Confirmed from archive listing |
+| Claimed source | Filename suggests APKPure | Not independently verified |
+
+The XAPK manifest lists the base as `com.ikohs.home.apk` and configuration splits including `config.armeabi_v7a.apk`, density, and language splits. Preserve the original bundle unchanged. The bundle contains split APKs; treat it as a set rather than assuming the base APK alone is the complete installed app.
+
+The XAPK manifest lists Android permissions including network, Wi-Fi, Bluetooth, location, camera, audio, notifications, and background/boot-related permissions. This is metadata to verify against the decoded Android manifest; permissions alone do not prove which communication path the radiator uses.
+
+## Hardware
+
+| Field | Finding |
+|---|---|
+| Exact radiator model / SKU | TBD |
+| Hardware revision / external identifiers | TBD; redact serial/MAC in shared notes |
+| Physical controls and pairing indicators | TBD |
+| Model-specific manual | TBD |
+
+## Phone and network
+
+| Field | Finding |
+|---|---|
+| Android version / phone model | TBD |
+| Installed app version compared with supplied bundle | TBD |
+| Router/AP model and firmware | TBD |
+| Radiator and phone LAN details | TBD; keep identifying values private |
+| VLAN/client-isolation conditions | TBD |
+| Offline behavior | Not tested |
+
+## Tooling available at initial inventory
+
+| Tool | Status |
+|---|---|
+| `sha256sum`, `file`, `unzip` | Available |
+| JADX | Not installed |
+| Apktool | Not installed |
+| `apkanalyzer`, `aapt2` | Not installed |
+
+## Open questions before WP2
+
+1. What exact radiator model and hardware revision are printed on its label?
+2. Is the supplied version the same as the installed app version?
+3. Can the owner provide the model-specific manual and describe the router/test setup?
+4. Which Android phone/version is available for authorized app testing?
+
+Do not include account credentials, Wi-Fi passwords, public IP addresses, complete device identifiers, or unredacted serial numbers here.

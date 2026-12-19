@@ -1,0 +1,22 @@
+*.apk
+*.xapk
+*.apks
+*.aab
+
+# Local analysis output and raw evidence; publish only reviewed, sanitized reports.
+/inputs/
+/analysis/
+/artifacts/
+/evidence/
+/captures/
+/jadx-output/
+/apktool-output/
+*.pcap
+*.pcapng
+
+# Local secrets and device-specific configuration.
+.env
+.env.*
+!.env.example
+/secrets/
+config/device.local.json
