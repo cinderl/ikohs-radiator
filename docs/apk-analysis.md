@@ -1,6 +1,6 @@
 # WP1 — Static APK analysis
 
-Status: **Partially complete**. The XAPK, base manifest, SDK indicators, and generic device data path have been reviewed. The full JADX run did not finish; targeted classes were decompiled for relevant code paths. The actual radiator model and wire protocol remain unknown.
+Status: **Partially complete**. The XAPK, base manifest, SDK indicators, and generic device data path have been reviewed. The owner identified the heater as CREATE WARM SLIM 2000W Wi-Fi. The full JADX run did not finish; targeted classes were decompiled for relevant code paths. The hardware revision, wire protocol, and heater command semantics remain unknown.
 
 ## Confirmed app and bundle identity
 
@@ -47,7 +47,7 @@ Firebase/Google components and a third-party reporting SDK are also present. Emb
 | Pairing/provisioning | `TuyaPairingServiceImpl` uses the SDK activator APIs for EZ/AP Wi-Fi provisioning, QR-code activation, and BLE configuration. | Confirms available setup paths in the app. No pairing or reset was performed. These setup methods do not prove the normal control path. |
 | Panel routing | `CreateApplication` initializes the ThingClips business bundle and routes a panel event into the app's device settings screen. A remote-config interface also checks whether a product ID has a native panel. | Consistent with SDK-provided/dynamic device panels. The specific panel selected for the owner's radiator is not known. |
 
-The app's model registry includes multiple heating-product entries (for example Warm Connect, Warm Slim, Warm Crystal, Warm Wall, and others). Pairing options vary by model in the registry. **This is not identification of the owner's radiator**; obtain its exact model before applying any model-specific information.
+The app's model registry includes multiple heating-product entries, including `WarmSlim`; its model entry lists the EZ pairing option. The owner has identified the physical unit as WARM SLIM 2000W Wi-Fi, and the [official CREATE product page](https://www.create-store.com/uk/buy-electric-convectors/78882-warm-slim-2000-electric-convector-heater.html?id_c=155494) confirms Wi-Fi/app connectivity and the 2000W variant. The app's pairing-mode declaration is setup metadata, not evidence that normal operation uses a particular transport.
 
 No radiator-specific native status/command mapping was identified in the app-specific status classes examined. This suggests the heater panel may be SDK- or remotely-configured, but that remains an inference, especially because the full JADX pass did not finish.
 
@@ -56,7 +56,7 @@ No radiator-specific native status/command mapping was identified in the app-spe
 | Question | Finding | Confidence |
 |---|---|---|
 | Does the app use ThingClips/Tuya for home/device management? | Yes; SDK classes and device-instance calls are present. | High |
-| Is the radiator itself controlled through that SDK in this app version? | Likely, given the generic device pipeline and heater model registry; the exact product-panel path has not yet been traced. | Medium |
+| Is the Warm Slim controlled through that SDK in this app version? | Likely, given the user's app/device context, the generic device pipeline, and the `WarmSlim` model entry; the exact product-panel path has not yet been traced. | Medium |
 | Is the radiator local-only, cloud-mediated, or hybrid? | Unknown. SDK calls abstract the transport; static evidence here does not settle it. | None |
 | Is MQTT the radiator's normal control transport? | Unknown. MQTT code/service is bundled, but this alone is not evidence it handles radiator commands. | None |
 | Are specific device endpoints, ports, API paths, or wire messages established? | No. None were confirmed from the app-level control code reviewed so far. | None |
@@ -72,6 +72,7 @@ No radiator-specific native status/command mapping was identified in the app-spe
 - **APK-006:** `com.nomasystems.create.domain.devices.DeviceModel`; supported product-family registry, including heating categories.
 - **APK-007:** `CreateApplication.setupTuya`; ThingClips bundle initialization and panel route handling.
 - **APK-008:** `config.armeabi_v7a.apk`; native-library names in the ABI split.
+- **DEV-001:** Owner-identified model and the official CREATE WARM SLIM 2000W product page; model family, wattage, and Wi-Fi capability.
 
 Tool versions and hashes are in [`tooling.md`](tooling.md). Raw APKs, decoded manifests, source output, and extracted splits remain local and ignored by Git.
 
@@ -80,4 +81,4 @@ Tool versions and hashes are in [`tooling.md`](tooling.md). Raw APKs, decoded ma
 - Apktool completed the base APK decode but emitted unresolved resource-reference warnings, consistent with analyzing the base separately from configuration splits.
 - Full JADX processing exceeded the execution limit at approximately 14%. It was not repeated; targeted decompilation was used for the classes above. Continue with targeted static inspection of relevant app/SDK entry points if needed.
 - No APK was installed or executed. No traffic was captured; no device, account, network, or radiator settings were accessed or changed.
-- The next step is to finish the targeted static review and resolve the exact radiator model. WP2 requires separate owner review and approval before any network experiment.
+- The next step is to finish targeted static review for the Warm Slim model and record its hardware/firmware revision. WP2 requires separate owner review and approval before any network experiment.

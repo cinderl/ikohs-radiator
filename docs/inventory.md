@@ -24,10 +24,13 @@ The XAPK manifest lists Android permissions including network, Wi-Fi, Bluetooth,
 
 | Field | Finding |
 |---|---|
-| Exact radiator model / SKU | TBD |
+| Exact radiator model | CREATE WARM SLIM 2000W Wi-Fi convector; owner-identified |
+| Manufacturer product reference | [Official CREATE product page](https://www.create-store.com/uk/buy-electric-convectors/78882-warm-slim-2000-electric-convector-heater.html?id_c=155494); lists 2000W and Wi-Fi/app connectivity |
 | Hardware revision / external identifiers | TBD; redact serial/MAC in shared notes |
 | Physical controls and pairing indicators | TBD |
-| Model-specific manual | TBD |
+| Model-specific manual | Linked from the official product page above |
+
+Manufacturer-listed WARM SLIM 2000W details: Wi-Fi/app connectivity, 1000W/2000W power modes, and a 5–40 °C temperature regulator. Verify the unit's own label/manual before treating these specifications as applicable to its hardware revision.
 
 ## Phone and network
 
@@ -42,7 +45,7 @@ The XAPK manifest lists Android permissions including network, Wi-Fi, Bluetooth,
 
 ## Static-analysis status
 
-The decoded base manifest and targeted app control/pairing classes have been reviewed. The app embeds the ThingClips/Tuya device SDK; the radiator's exact communication architecture and command semantics are not yet established. See [`apk-analysis.md`](apk-analysis.md).
+The decoded base manifest and targeted app control/pairing classes have been reviewed. The app embeds the ThingClips/Tuya device SDK; the Warm Slim's exact communication architecture and command semantics are not yet established. See [`apk-analysis.md`](apk-analysis.md).
 
 ## Tooling available at initial inventory
 
@@ -70,9 +73,9 @@ The base APK identity matches the XAPK container metadata. Targeted Java/Kotlin 
 
 ## Open questions before WP2
 
-1. What exact radiator model and hardware revision are printed on its label?
-2. Is the supplied version the same as the installed app version?
-3. Can the owner provide the model-specific manual and describe the router/test setup?
-4. Which Android phone/version is available for authorized app testing?
+1. What hardware revision/product code and firmware version are printed on the heater label/device screen?
+2. Is the supplied app version the same as the installed version on the test phone?
+3. What router/test setup is available for authorized WP2 experiments?
+4. Which Android phone/version is used with CREATE HOME?
 
 Do not include account credentials, Wi-Fi passwords, public IP addresses, complete device identifiers, or unredacted serial numbers here.
