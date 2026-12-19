@@ -12,7 +12,7 @@ Last updated: 2026-12-19
 | Package | `com.ikohs.home` | XAPK manifest metadata |
 | App name | `Create Home` | XAPK manifest metadata |
 | Version name / code | `4.38.0` / `3636578` | XAPK manifest metadata |
-| Minimum / target SDK | `29` / `36` | XAPK manifest metadata; not yet independently checked against decoded APK manifest |
+| Minimum / target SDK | `29` / `36` | Verified by `apkanalyzer` against the base APK manifest |
 | Bundle contents | Base APK, ABI/density/configuration APK splits, icon, and XAPK manifest | Confirmed from archive listing |
 | Claimed source | Filename suggests APKPure | Not independently verified |
 
@@ -40,14 +40,33 @@ The XAPK manifest lists Android permissions including network, Wi-Fi, Bluetooth,
 | VLAN/client-isolation conditions | TBD |
 | Offline behavior | Not tested |
 
+## Static-analysis status
+
+The decoded base manifest and targeted app control/pairing classes have been reviewed. The app embeds the ThingClips/Tuya device SDK; the radiator's exact communication architecture and command semantics are not yet established. See [`apk-analysis.md`](apk-analysis.md).
+
 ## Tooling available at initial inventory
 
 | Tool | Status |
 |---|---|
 | `sha256sum`, `file`, `unzip` | Available |
-| JADX | Not installed |
-| Apktool | Not installed |
-| `apkanalyzer`, `aapt2` | Not installed |
+| JADX | 1.5.7, installed user-local |
+| Apktool | 3.0.3, installed user-local |
+| Android APK Analyzer (`apkanalyzer`) | SDK Command-Line Tools 24.0 with Build Tools 37.0.0; installed user-local |
+| Java | OpenJDK 25.0.5.1 |
+
+See [`tooling.md`](tooling.md) for official sources and verified installer hashes.
+
+## Base APK verification
+
+The base APK was extracted to a temporary directory for a read-only metadata smoke test (not added to the repository):
+
+| Field | Finding | Evidence |
+|---|---|---|
+| Base APK SHA-256 | `73aa3e643c949e87e21131f815a940f9c0c902719f78b588114103f8768c7140` | `sha256sum` |
+| Package | `com.ikohs.home` | `apkanalyzer apk summary` and manifest |
+| Version name / code | `4.38.0` / `3636578` | `apkanalyzer apk summary` and manifest |
+
+The base APK identity matches the XAPK container metadata. Targeted Java/Kotlin code paths are documented in [`apk-analysis.md`](apk-analysis.md); full-app JADX processing remains incomplete.
 
 ## Open questions before WP2
 

@@ -1,41 +1,83 @@
 # WP1 — Static APK analysis
 
-Status: **Not started**. Only the XAPK container and its metadata have been inspected so far.
+Status: **Partially complete**. The XAPK, base manifest, SDK indicators, and generic device data path have been reviewed. The full JADX run did not finish; targeted classes were decompiled for relevant code paths. The actual radiator model and wire protocol remain unknown.
 
-## Confirmed from container metadata
+## Confirmed app and bundle identity
 
 - Package: `com.ikohs.home`
 - Display name: `Create Home`
 - Version: `4.38.0` (version code `3636578`)
-- XAPK contains a base APK and configuration splits, including an ARMv7 ABI split.
-- The XAPK manifest declares network/Wi-Fi, Bluetooth, location, and other app permissions. These are leads, not proof of actual behavior.
+- Base APK matches the XAPK identity.
+- The XAPK is a split-app bundle with language/density configuration and an ARMv7 ABI split.
 
-See [`inventory.md`](inventory.md) for provenance and the input hash.
+See [`inventory.md`](inventory.md) for hashes and provenance.
 
-## Not yet inspected
+## Manifest findings
 
-- Decoded Android manifest, exported components, cleartext/network security settings
-- Java/Kotlin code and app control flow
-- Networking, IoT, Bluetooth, cloud, and cryptographic libraries
-- Native libraries, embedded configuration, and candidate endpoints
-- Power, status, setpoint, and mode call paths
+The decoded base manifest confirms these permission groups:
 
-JADX, Apktool, `apkanalyzer`, and `aapt2` are not installed in the current environment. No decompilation has been run. No APK has been installed or executed.
+| Group | Relevant declarations | Interpretation |
+|---|---|---|
+| Network/Wi-Fi | `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_STATE`, `CHANGE_NETWORK_STATE`, `CHANGE_WIFI_MULTICAST_STATE` | Consistent with network access and Wi-Fi discovery/provisioning capabilities; not proof of actual transport. |
+| Bluetooth | `BLUETOOTH`, `BLUETOOTH_ADMIN` (legacy, capped at API 30), `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE` | Consistent with BLE features/provisioning; does not establish that the radiator uses BLE for normal control. |
+| Location | Fine, coarse, and background location | May support platform-era Wi-Fi/BLE discovery or other app features; usage not established from permissions alone. |
+| Other app features | Camera, audio, notifications, wake lock, boot receiver, scheduling, and media/storage-related permissions | Likely shared app/SDK functionality; not radiator-protocol evidence. |
 
-## Evidence table
+Other relevant manifest observations:
 
-| Topic | Finding | Evidence | Confidence |
-|---|---|---|---|
-| App identity | `com.ikohs.home`, Create Home 4.38.0 | XAPK `manifest.json` | High for bundle metadata |
-| Package layout | Base plus configuration splits | XAPK `manifest.json`, archive listing | High |
-| Communication architecture | Unknown | No code/runtime/network evidence yet | None |
-| Tuya or other platform | Unknown; do not assume | Not analyzed | None |
-| Device command semantics | Unknown | Not analyzed | None |
+- The application declares `usesCleartextTraffic=true`, and no `networkSecurityConfig` attribute is present. This is an app policy allowing cleartext-capable connections; it does **not** prove that any specific request is sent unencrypted.
+- `apkanalyzer` reports `debuggable=false`.
+- The manifest contains SDK configuration entries whose values are credentials/tokens. Values are intentionally omitted from this report and must not be copied to public files.
 
-## Next static-analysis steps
+## SDK and native-library evidence
 
-1. Install/use pinned or recorded versions of JADX and Apktool in a controlled local environment.
-2. Extract/decompile to ignored local directories; preserve the original bundle.
-3. Verify package/version/permissions against the actual base and relevant split manifests.
-4. Search only for candidate network/IoT/Bluetooth/crypto components, endpoints, and command paths.
-5. Record redacted findings and tool versions here; do not include raw decompilation output in the public repository.
+**Confirmed:** The app embeds the ThingClips/Tuya smart-home SDK stack. Evidence includes `ThingHomeSdk` calls, `com.thingclips.*` classes/services, and SDK configuration metadata in the manifest. This confirms the app's device-management framework, but does not by itself prove the exact protocol or transport used by this radiator.
+
+The manifest and ABI split also contain SDK components associated with MQTT, BLE, UDP gateway monitoring, Matter/NSD discovery, and SmartLink. The ABI split includes native libraries with Thing/BLE/CHIP naming. These indicate bundled capabilities only; they do not show which features this product or device actually uses.
+
+Firebase/Google components and a third-party reporting SDK are also present. Embedded reporting/configuration values are not reproduced here.
+
+## App control and pairing paths
+
+| Operation | Static evidence | Finding and limitation |
+|---|---|---|
+| Device state subscription | `DeviceRepositoryImpl.a()` creates a `ThingHomeSdk` device instance, registers an `IDevListener`, and handles `onDpUpdate` JSON by updating an in-app state flow. | Confirms an SDK-mediated status callback path in the app. It does not expose the wire protocol. |
+| Generic data-point write | `DeviceRepositoryImpl.d(Command)` delegates a generic command; `TuyaDeviceServiceImpl.d(...)` serializes a data-point key/value map and calls the SDK device instance's `publishDps(...)`, handling success/error callbacks. A generic power-toggle fallback uses a power-DP identifier from the model object. | Confirms the app-layer command abstraction. No radiator-specific data-point IDs, values, or semantics have been established. The SDK handles lower-level transport. |
+| Post-write refresh | The repository waits briefly after a write and then requests home/device details through the SDK. | Indicates an app-side refresh/read-back path; not evidence of physical effect or command safety. |
+| Pairing/provisioning | `TuyaPairingServiceImpl` uses the SDK activator APIs for EZ/AP Wi-Fi provisioning, QR-code activation, and BLE configuration. | Confirms available setup paths in the app. No pairing or reset was performed. These setup methods do not prove the normal control path. |
+| Panel routing | `CreateApplication` initializes the ThingClips business bundle and routes a panel event into the app's device settings screen. A remote-config interface also checks whether a product ID has a native panel. | Consistent with SDK-provided/dynamic device panels. The specific panel selected for the owner's radiator is not known. |
+
+The app's model registry includes multiple heating-product entries (for example Warm Connect, Warm Slim, Warm Crystal, Warm Wall, and others). Pairing options vary by model in the registry. **This is not identification of the owner's radiator**; obtain its exact model before applying any model-specific information.
+
+No radiator-specific native status/command mapping was identified in the app-specific status classes examined. This suggests the heater panel may be SDK- or remotely-configured, but that remains an inference, especially because the full JADX pass did not finish.
+
+## Architecture and protocol status
+
+| Question | Finding | Confidence |
+|---|---|---|
+| Does the app use ThingClips/Tuya for home/device management? | Yes; SDK classes and device-instance calls are present. | High |
+| Is the radiator itself controlled through that SDK in this app version? | Likely, given the generic device pipeline and heater model registry; the exact product-panel path has not yet been traced. | Medium |
+| Is the radiator local-only, cloud-mediated, or hybrid? | Unknown. SDK calls abstract the transport; static evidence here does not settle it. | None |
+| Is MQTT the radiator's normal control transport? | Unknown. MQTT code/service is bundled, but this alone is not evidence it handles radiator commands. | None |
+| Are specific device endpoints, ports, API paths, or wire messages established? | No. None were confirmed from the app-level control code reviewed so far. | None |
+| Are heater data-point IDs, temperature units/limits, or command semantics established? | No. Do not send commands or infer these values. | None |
+
+## Evidence references
+
+- **APK-001:** XAPK `manifest.json` and archive listing; identity, split inventory, declared permissions.
+- **APK-002:** `apktool-output/AndroidManifest.xml`; decoded base manifest, SDK metadata, permission groups, app network policy, and declared components.
+- **APK-003:** `com.nomasystems.create.domain.devices.tuya.TuyaDeviceServiceImpl`; generic data-point serialization and SDK `publishDps` callback path.
+- **APK-004:** `com.nomasystems.create.data.repository.device.DeviceRepositoryImpl`; listener/status handling, generic write delegation, and refresh flow.
+- **APK-005:** `com.nomasystems.create.domain.devices.tuya.TuyaPairingServiceImpl`; SDK Wi-Fi/QR/BLE provisioning methods.
+- **APK-006:** `com.nomasystems.create.domain.devices.DeviceModel`; supported product-family registry, including heating categories.
+- **APK-007:** `CreateApplication.setupTuya`; ThingClips bundle initialization and panel route handling.
+- **APK-008:** `config.armeabi_v7a.apk`; native-library names in the ABI split.
+
+Tool versions and hashes are in [`tooling.md`](tooling.md). Raw APKs, decoded manifests, source output, and extracted splits remain local and ignored by Git.
+
+## Limitations and next steps
+
+- Apktool completed the base APK decode but emitted unresolved resource-reference warnings, consistent with analyzing the base separately from configuration splits.
+- Full JADX processing exceeded the execution limit at approximately 14%. It was not repeated; targeted decompilation was used for the classes above. Continue with targeted static inspection of relevant app/SDK entry points if needed.
+- No APK was installed or executed. No traffic was captured; no device, account, network, or radiator settings were accessed or changed.
+- The next step is to finish the targeted static review and resolve the exact radiator model. WP2 requires separate owner review and approval before any network experiment.
