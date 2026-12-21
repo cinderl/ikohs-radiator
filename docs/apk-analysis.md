@@ -49,6 +49,8 @@ Firebase/Google components and a third-party reporting SDK are also present. Emb
 
 The app's model registry includes multiple heating-product entries, including `WarmSlim`; its model entry lists the EZ pairing option. The owner has identified the physical unit as WARM SLIM 2000W Wi-Fi, and the [official CREATE product page](https://www.create-store.com/uk/buy-electric-convectors/78882-warm-slim-2000-electric-convector-heater.html?id_c=155494) confirms Wi-Fi/app connectivity and the 2000W variant. The app's pairing-mode declaration is setup metadata, not evidence that normal operation uses a particular transport.
 
+The app maps the SDK-provided device `productId` to a built-in `DeviceModel` and stores the SDK-provided `DeviceBean.dps` as generic `rawValues`. The `WarmSlim` model entry contains no heater-specific data-point schema; shared code has a generic power-DP fallback, but no Warm Slim temperature/mode mapping was found. This suggests product details may come from the SDK/device model or remote configuration; that remains an inference.
+
 No radiator-specific native status/command mapping was identified in the app-specific status classes examined. This suggests the heater panel may be SDK- or remotely-configured, but that remains an inference, especially because the full JADX pass did not finish.
 
 ## Architecture and protocol status
@@ -59,6 +61,7 @@ No radiator-specific native status/command mapping was identified in the app-spe
 | Is the Warm Slim controlled through that SDK in this app version? | Likely, given the user's app/device context, the generic device pipeline, and the `WarmSlim` model entry; the exact product-panel path has not yet been traced. | Medium |
 | Does control require internet access from the phone? | Owner reports fresh status and power, temperature, and mode/schedule control with phone internet blocked while the heater remained internet-connected. This supports a local phone-to-device/LAN path or LAN intermediary. | Medium; owner-reported, no capture |
 | Does the heater itself work with its internet blocked? | Unknown; the heater retained internet access in the reported test. | None |
+| Owner's design assumption | Proceed as if app control remains available when the heater itself has no internet. | Working assumption only; not verified by Test B |
 | Is the full architecture local-only, cloud-mediated, or hybrid? | Unresolved. The phone-WAN-block result supports a local path but does not establish whether the heater still relies on cloud services. | Low |
 | Is MQTT the radiator's normal control transport? | Unknown. MQTT code/service is bundled, but this alone is not evidence it handles radiator commands. | None |
 | Are specific device endpoints, ports, API paths, or wire messages established? | No. None were confirmed from the app-level control code reviewed so far. | None |

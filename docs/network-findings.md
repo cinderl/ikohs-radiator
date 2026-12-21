@@ -32,6 +32,7 @@ The exact router rule and confirmation that the phone retained LAN access were n
 - This supports that the app does not need the **phone's** internet connection for the reported operations. A local phone-to-device path or LAN-accessible intermediary is likely.
 - Because the heater retained internet access, this does **not** establish that the heater itself works independently of cloud connectivity.
 - No transport, endpoint, framing, encryption, or device-specific data-point semantics were established by this test.
+- Owner-directed design assumption: proceed as if app control remains available with the heater's internet blocked. This is a planning assumption, not an observed result.
 
 ## Proposed follow-up (separate approval required)
 
