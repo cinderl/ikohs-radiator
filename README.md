@@ -6,7 +6,8 @@ An evidence-led investigation into controlling an owner-authorized IKOHS/Create 
 
 - WP0: XAPK identified and SHA-256 recorded in [`docs/inventory.md`](docs/inventory.md).
 - WP1: The owner identified the heater as CREATE WARM SLIM 2000W Wi-Fi. Static inspection confirms the app embeds the ThingClips/Tuya device SDK and uses a generic data-point command abstraction. The heater's transport and command semantics remain unknown.
-- No network experiments or radiator commands have been performed.
+- WP2: The owner reports fresh status and power/temperature/mode controls with phone internet blocked; the heater itself remained online. This supports a local control path, but not heater operation without its own internet.
+- No packet capture has been made; the assistant has sent no device commands.
 
 Tool installation sources and verification hashes are recorded in [`docs/tooling.md`](docs/tooling.md).
 

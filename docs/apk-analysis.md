@@ -57,7 +57,9 @@ No radiator-specific native status/command mapping was identified in the app-spe
 |---|---|---|
 | Does the app use ThingClips/Tuya for home/device management? | Yes; SDK classes and device-instance calls are present. | High |
 | Is the Warm Slim controlled through that SDK in this app version? | Likely, given the user's app/device context, the generic device pipeline, and the `WarmSlim` model entry; the exact product-panel path has not yet been traced. | Medium |
-| Is the radiator local-only, cloud-mediated, or hybrid? | Unknown. SDK calls abstract the transport; static evidence here does not settle it. | None |
+| Does control require internet access from the phone? | Owner reports fresh status and power, temperature, and mode/schedule control with phone internet blocked while the heater remained internet-connected. This supports a local phone-to-device/LAN path or LAN intermediary. | Medium; owner-reported, no capture |
+| Does the heater itself work with its internet blocked? | Unknown; the heater retained internet access in the reported test. | None |
+| Is the full architecture local-only, cloud-mediated, or hybrid? | Unresolved. The phone-WAN-block result supports a local path but does not establish whether the heater still relies on cloud services. | Low |
 | Is MQTT the radiator's normal control transport? | Unknown. MQTT code/service is bundled, but this alone is not evidence it handles radiator commands. | None |
 | Are specific device endpoints, ports, API paths, or wire messages established? | No. None were confirmed from the app-level control code reviewed so far. | None |
 | Are heater data-point IDs, temperature units/limits, or command semantics established? | No. Do not send commands or infer these values. | None |
@@ -80,5 +82,5 @@ Tool versions and hashes are in [`tooling.md`](tooling.md). Raw APKs, decoded ma
 
 - Apktool completed the base APK decode but emitted unresolved resource-reference warnings, consistent with analyzing the base separately from configuration splits.
 - Full JADX processing exceeded the execution limit at approximately 14%. It was not repeated; targeted decompilation was used for the classes above. Continue with targeted static inspection of relevant app/SDK entry points if needed.
-- No APK was installed or executed. No traffic was captured; no device, account, network, or radiator settings were accessed or changed.
-- The next step is to finish targeted static review for the Warm Slim model and record its hardware/firmware revision. WP2 requires separate owner review and approval before any network experiment.
+- No APK was installed or executed, and no traffic was captured. The owner reports a controlled phone-WAN-block test and app-based state changes; the assistant did not access the device, account, router, or change settings.
+- The next step is to record the exact hardware/firmware revision. Isolating the heater itself from the internet is a separate network change and requires separate owner approval before testing.

@@ -41,11 +41,11 @@ Manufacturer-listed WARM SLIM 2000W details: Wi-Fi/app connectivity, 1000W/2000W
 | Router/AP model and firmware | TBD |
 | Radiator and phone LAN details | TBD; keep identifying values private |
 | VLAN/client-isolation conditions | TBD |
-| Offline behavior | Not tested |
+| Offline behavior | Owner reports fresh status and app control while phone internet was blocked; heater retained internet, so heater cloud independence is untested |
 
 ## Static-analysis status
 
-The decoded base manifest and targeted app control/pairing classes have been reviewed. The app embeds the ThingClips/Tuya device SDK; the Warm Slim's exact communication architecture and command semantics are not yet established. See [`apk-analysis.md`](apk-analysis.md).
+The decoded base manifest and targeted app control/pairing classes have been reviewed. The owner reports app control and fresh status with phone internet blocked, while the heater remained online. This supports—but does not prove—a local control path. See [`apk-analysis.md`](apk-analysis.md) and [`network-findings.md`](network-findings.md).
 
 ## Tooling available at initial inventory
 
