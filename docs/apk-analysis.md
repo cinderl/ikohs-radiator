@@ -64,7 +64,7 @@ No radiator-specific native status/command mapping was identified in the app-spe
 | Owner's design assumption | Proceed as if app control remains available when the heater itself has no internet. | Working assumption only; not verified by Test B |
 | Is the full architecture local-only, cloud-mediated, or hybrid? | Unresolved. The phone-WAN-block result supports a local path but does not establish whether the heater still relies on cloud services. | Low |
 | Is MQTT the radiator's normal control transport? | Unknown. MQTT code/service is bundled, but this alone is not evidence it handles radiator commands. | None |
-| Are specific device endpoints, ports, API paths, or wire messages established? | No. None were confirmed from the app-level control code reviewed so far. | None |
+| Are specific device endpoints, ports, API paths, or wire messages established? | Owner reports TCP 6668 open on the heater's LAN host. The service identity and wire protocol were not identified; no API path or message format is confirmed. | Medium for the reported open port; none for protocol identity |
 | Are heater data-point IDs, temperature units/limits, or command semantics established? | No. Do not send commands or infer these values. | None |
 
 ## Evidence references
@@ -78,6 +78,7 @@ No radiator-specific native status/command mapping was identified in the app-spe
 - **APK-007:** `CreateApplication.setupTuya`; ThingClips bundle initialization and panel route handling.
 - **APK-008:** `config.armeabi_v7a.apk`; native-library names in the ABI split.
 - **DEV-001:** Owner-identified model and the official CREATE WARM SLIM 2000W product page; model family, wattage, and Wi-Fi capability.
+- **NET-002:** Owner-confirmed heater host and targeted Nmap 7.94SVN result; private IP and MAC intentionally omitted.
 
 Tool versions and hashes are in [`tooling.md`](tooling.md). Raw APKs, decoded manifests, source output, and extracted splits remain local and ignored by Git.
 
